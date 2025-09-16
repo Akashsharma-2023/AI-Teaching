@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 101: A Beginner-Friendly Guide (10 Slides)</title>
+  <meta name="description" content="A simple, web-based 10-slide presentation introducing Artificial Intelligence for beginners, students, and teachers in India.">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #111830;
+      --text: #e8ebf4;
+      --muted: #aab3c5;
+      --accent: #5ad1ff;
+      --accent-2: #7cffb7;
+      --danger: #ff7a7a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -20%, #1b2450 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .deck {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+    }
+
+    .slides {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 56px clamp(20px, 6vw, 72px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+      border-top: 1px solid rgba(255,255,255,0.06);
+      opacity: 0;
+      transform: translateX(10%);
+      transition: opacity 220ms ease, transform 240ms ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      z-index: 1;
+    }
+
+    h1, h2 {
+      margin: 0 0 8px 0;
+      line-height: 1.15;
+    }
+
+    h1 { font-size: clamp(36px, 6.4vw, 64px); }
+    h2 { font-size: clamp(28px, 4.8vw, 44px); color: var(--accent); }
+    p { font-size: clamp(16px, 2.2vw, 22px); margin: 0; color: #e6e9f5; }
+    small { color: var(--muted); }
+
+    ul, ol {
+      margin: 0;
+      padding-left: clamp(18px, 3vw, 28px);
+      font-size: clamp(16px, 2.2vw, 22px);
+    }
+    li { margin: 6px 0; }
+    .note { color: var(--muted); font-size: clamp(14px, 1.9vw, 18px); }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card h3 { margin: 0 0 6px 0; font-size: clamp(18px, 2.6vw, 24px); color: var(--accent-2); }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(122, 255, 183, 0.12);
+      border: 1px solid rgba(122, 255, 183, 0.28);
+      color: var(--accent-2);
+      font-size: 0.9em;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px clamp(12px, 3vw, 24px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(0,0,0,0.00), rgba(0,0,0,0.25));
+    }
+
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.18); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: rgba(90, 209, 255, 0.15); border-color: rgba(90, 209, 255, 0.4); color: #d6f4ff; }
+
+    .progress { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+    .bar {
+      --w: 0%;
+      position: relative;
+      width: min(44vw, 360px);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: var(--w);
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 220ms ease;
+    }
+
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); font-size: 0.9em; }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .slide { position: static; opacity: 1; transform: none; page-break-after: always; background: #fff; border: none; }
+      .footer { display: none; }
+      .card { border-color: #ddd; background: #fafafa; }
+      h2 { color: #0b5394; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" role="application" aria-label="AI 101 Presentation">
+    <div class="slides" id="slides" aria-live="polite">
+      <!-- 1. Title -->
+      <section class="slide active" data-title="AI 101">
+        <h1>AI 101: Understand Artificial Intelligence</h1>
+        <h2>For beginners, students, and teachers</h2>
+        <p>What AI is, how it works, where it helps, and how to teach it.</p>
+        <p class="note">Tip: Use <span class="kbd">→</span>/<span class="kbd">←</span> or click Next/Prev. Press <span class="kbd">F</span> to toggle full-screen.</p>
+        <small>Contextual examples for India included.</small>
+      </section>
+
+      <!-- 2. What is AI -->
+      <section class="slide" data-title="What is AI?">
+        <h1>What is AI?</h1>
+        <p>Artificial Intelligence is the capability of computers to perform tasks that typically require human intelligence.</p>
+        <div class="cards">
+          <div class="card">
+            <h3>Key abilities</h3>
+            <ul>
+              <li>Perceive: see or hear patterns (images, speech)</li>
+              <li>Reason: make decisions with data</li>
+              <li>Learn: improve with experience</li>
+              <li>Interact: converse in natural language</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3><span class="pill">Simple definition</span></h3>
+            <p>AI is software that learns from data and helps people make better, faster decisions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Core concepts -->
+      <section class="slide" data-title="Core Concepts">
+        <h1>Core AI Concepts</h1>
+        <ul>
+          <li><strong>Data</strong>: examples the model learns from</li>
+          <li><strong>Model</strong>: a mathematical function that maps inputs to outputs</li>
+          <li><strong>Training</strong>: adjusting model parameters to fit data</li>
+          <li><strong>Inference</strong>: using a trained model to make predictions</li>
+          <li><strong>Feedback</strong>: improve model with new data and evaluation</li>
+        </ul>
+        <p class="note">In math terms, the model learns f(x) ≈ y from examples.</p>
+      </section>
+
+      <!-- 4. Types of AI -->
+      <section class="slide" data-title="Types of AI">
+        <h1>Common Types of AI</h1>
+        <div class="cards">
+          <div class="card">
+            <h3>Machine Learning</h3>
+            <ul>
+              <li>Supervised: predict labels (spam, prices)</li>
+              <li>Unsupervised: find patterns (groups, anomalies)</li>
+              <li>Reinforcement: learn via rewards (robotics, games)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Deep Learning</h3>
+            <p>Neural networks for images, audio, and text — power many modern AI systems.</p>
+          </div>
+          <div class="card">
+            <h3>Generative AI</h3>
+            <p>Create text, images, code, or audio. Examples: chatbots, image generators.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. How it works -->
+      <section class="slide" data-title="How AI Works">
+        <h1>How AI Works (at a glance)</h1>
+        <ol>
+          <li>Collect data (quality matters)</li>
+          <li>Prepare data (clean, split, label)</li>
+          <li>Choose a model (start simple)</li>
+          <li>Train and validate (avoid overfitting)</li>
+          <li>Deploy and monitor (iterate with feedback)</li>
+        </ol>
+        <p class="note">Start with clear problem and success metric; keep a simple baseline.</p>
+      </section>
+
+      <!-- 6. Everyday AI in India -->
+      <section class="slide" data-title="AI in India">
+        <h1>Everyday AI Examples in India</h1>
+        <ul>
+          <li>UPI fraud detection and instant payment risk checks</li>
+          <li>Language translation between English, Hindi, Tamil, Telugu, Marathi, Bengali</li>
+          <li>Agriculture: crop disease detection from smartphone photos</li>
+          <li>Education: adaptive practice apps and automated quiz feedback</li>
+          <li>Public services: chatbots for government schemes and citizen queries</li>
+        </ul>
+      </section>
+
+      <!-- 7. Teaching activities (India) -->
+      <section class="slide" data-title="Teaching Ideas">
+        <h1>Classroom Activities (India-focused)</h1>
+        <div class="cards">
+          <div class="card">
+            <h3>Data Sorting Game</h3>
+            <p>Students label pictures of fruits/vegetables from local markets, then discuss how labels affect accuracy.</p>
+          </div>
+          <div class="card">
+            <h3>Language Bot</h3>
+            <p>Use a free online translator to compare phrases across two Indian languages; talk about errors and bias.</p>
+          </div>
+          <div class="card">
+            <h3>Weather & Demand</h3>
+            <p>Plot basic CSV of daily temperature vs. canteen tea sales; fit a trend to predict tomorrow.</p>
+          </div>
+          <div class="card">
+            <h3>Ethics Debate</h3>
+            <p>Groups discuss: “Should exam grading use AI?” Consider fairness, transparency, and appeals.</p>
+          </div>
+        </div>
+        <p class="note">Aligns with foundational AI exposure in NEP 2020 spirit and ATL tinkering approaches.</p>
+      </section>
+
+      <!-- 8. Ethics & safety -->
+      <section class="slide" data-title="Ethics & Safety">
+        <h1>Ethics, Safety, and Responsible Use</h1>
+        <ul>
+          <li><strong>Bias</strong>: datasets can under-represent languages or regions</li>
+          <li><strong>Privacy</strong>: protect student and citizen data</li>
+          <li><strong>Transparency</strong>: explain limitations; provide human oversight</li>
+          <li><strong>Safety</strong>: set classroom norms for AI tool use and citation</li>
+        </ul>
+        <p class="note">Teach students to verify AI outputs and cite tools when used.</p>
+      </section>
+
+      <!-- 9. Skills & careers -->
+      <section class="slide" data-title="Careers & Skills">
+        <h1>Pathways, Skills, and Tools</h1>
+        <div class="cards">
+          <div class="card">
+            <h3>For students</h3>
+            <ul>
+              <li>Math basics: algebra, probability</li>
+              <li>Programming: Python or block-based tools</li>
+              <li>Projects: small datasets from school or community</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>For teachers</h3>
+            <ul>
+              <li>Use open datasets (weather, pollution, census)</li>
+              <li>Try no-code ML tools for quick demos</li>
+              <li>Assess via reflection and presentations, not just accuracy</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Starter tools</h3>
+            <p>Spreadsheets, Scratch extensions, no-code ML, Python notebooks (optional).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Wrap-up -->
+      <section class="slide" data-title="Wrap-up">
+        <h1>Recap and Discussion</h1>
+        <ul>
+          <li>AI learns patterns from data to assist people</li>
+          <li>Many applications in Indian contexts</li>
+          <li>Teach through hands-on, ethical activities</li>
+        </ul>
+        <p><strong>Prompt:</strong> Where could AI help in our school or community?</p>
+        <p class="note">Next steps: pick one activity and try it this week.</p>
+      </section>
+    </div>
+
+    <div class="footer" aria-label="Controls">
+      <div class="controls">
+        <button id="prev" class="btn" aria-label="Previous slide">◀ Prev</button>
+        <button id="next" class="btn primary" aria-label="Next slide">Next ▶</button>
+      </div>
+      <div class="progress">
+        <span id="counter">1 / 10</span>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      const counter = document.getElementById('counter');
+      const bar = document.getElementById('bar');
+      let index = 0;
+
+      function update() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        counter.textContent = (index + 1) + ' / ' + slides.length;
+        const pct = ((index + 1) / slides.length) * 100;
+        bar && (bar.style.setProperty('--w', pct + '%'));
+        history.replaceState({}, '', '#'+(index+1));
+        document.title = slides[index].dataset.title ? slides[index].dataset.title + ' — AI 101' : 'AI 101';
+      }
+
+      function go(delta) {
+        index = Math.max(0, Math.min(slides.length - 1, index + delta));
+        update();
+      }
+
+      function jump(to) {
+        const n = Number(to);
+        if (!Number.isNaN(n) && n >= 1 && n <= slides.length) {
+          index = n - 1;
+          update();
+        }
+      }
+
+      prevBtn.addEventListener('click', () => go(-1));
+      nextBtn.addEventListener('click', () => go(1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { go(1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(-1); }
+        else if (e.key.toLowerCase() === 'f') { toggleFullScreen(); }
+        else if (/^[1-9]$/.test(e.key)) { jump(e.key); }
+        else if (e.key === '0') { jump(10); }
+      });
+
+      // Basic touch support
+      let touchStartX = null;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (touchStartX == null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (dx < -40) go(1);
+        if (dx > 40) go(-1);
+        touchStartX = null;
+      }, { passive: true });
+
+      function toggleFullScreen() {
+        const elem = document.documentElement;
+        if (!document.fullscreenElement) {
+          elem.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      // Deep link support (#1..#N)
+      if (location.hash) {
+        const n = location.hash.replace('#','');
+        jump(n);
+      } else {
+        update();
+      }
+    })();
+  </script>
+</body>
+</html>
